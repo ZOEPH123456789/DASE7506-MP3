@@ -1,0 +1,7 @@
+{
+  "returncode": 0,
+  "seconds": 498.4780355999246,
+  "peak_process_rss_bytes": 5013069824,
+  "sampled_cpu_seconds": 420.40625,
+  "device": "cuda"
+}

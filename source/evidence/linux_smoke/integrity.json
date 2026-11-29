@@ -1,0 +1,14 @@
+{
+  "official_files": {
+    "__init__.py": "c7bac77777c71a1cf7d1379941adccaa9864a0b9bdf7a96167b7a53265bf06fc",
+    "sqlite_tool.py": "4ecc3839728d68bd83f0d2a52cdd8392fd76dbaec3e54a19422118dee587b471",
+    "score.py": "87870af26173fbe6d8994e4de179fb272ef1fadf7dcaafc2e7b4c814c61ec95b",
+    "environment.py": "ede4a3042c254ba005676d9f7686f2d8f8cc0569cea156ebdd7ab661f97010ee",
+    "check_data.py": "09bb6ab07dd40c7e7f11084d21b42f4c600640d7f1e5da5b3f32fea7f762b132",
+    "predict.py": "e7bab36c142b78c7f45c951367df2ae64e9e6b44344e0f6444987fa096e667b5",
+    "submission.py": "31d2b5bacf679ad684feb550708a76d8e30f6f2cb394a122e8d2dcd0449723cd",
+    "common.py": "069a0ef3345ff3ef98af5773cd6b1e8ee20434b3832d157bf174107d794b4b7c"
+  },
+  "sqlite": "3.53.1",
+  "python": "3.12.14 (main, Sep 29 2026, 15:01:18) [Clang 22.1.3 ]"
+}

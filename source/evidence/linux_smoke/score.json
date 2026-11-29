@@ -1,0 +1,73 @@
+{
+  "protocol": "dase7506-sql-repair-v1",
+  "n": 3,
+  "correct": 2,
+  "accuracy": 66.66666666666667,
+  "mean_tool_calls": 4.666666666666667,
+  "per_question": [
+    {
+      "id": "validation-3c4d5ecbd3a4ffc8",
+      "passed": true,
+      "cases": [
+        {
+          "passed": true,
+          "error": null
+        },
+        {
+          "passed": true,
+          "error": null
+        },
+        {
+          "passed": true,
+          "error": null
+        }
+      ],
+      "tool_calls": 5
+    },
+    {
+      "id": "validation-a402046f584d4813",
+      "passed": false,
+      "cases": [
+        {
+          "passed": true,
+          "error": null
+        },
+        {
+          "passed": false,
+          "error": null
+        },
+        {
+          "passed": false,
+          "error": null
+        }
+      ],
+      "tool_calls": 5
+    },
+    {
+      "id": "validation-8be8e9f30c5ed3cc",
+      "passed": true,
+      "cases": [
+        {
+          "passed": true,
+          "error": null
+        },
+        {
+          "passed": true,
+          "error": null
+        },
+        {
+          "passed": true,
+          "error": null
+        }
+      ],
+      "tool_calls": 4
+    }
+  ],
+  "mode": "portability_smoke",
+  "full_benchmark": false,
+  "split": "validation",
+  "scorer_sha256": "87870af26173fbe6d8994e4de179fb272ef1fadf7dcaafc2e7b4c814c61ec95b",
+  "original_references_sha256": "5bfdd63ca75dd6b58c4ae3a7c72227ecfe0315655721ecaaef8e412ec3d6521d",
+  "predictions_sha256": "ec32fbc30801fdb373a50d4af00a0d94c40c425946080c5131bc1232ca65e07c",
+  "scoring_seconds": 0.228573793999999
+}

@@ -1,0 +1,6 @@
+{
+  "url": "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.vmdk",
+  "sha256": "607e6d09fadadb0d6ece83a267f08055a0dbd626cd1a5791243459e34807767a",
+  "bytes": 697996288,
+  "official_source": "Ubuntu cloud-images"
+}

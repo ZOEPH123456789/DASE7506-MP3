@@ -1,0 +1,28 @@
+{
+  "completed_steps": 637,
+  "planned_steps": 637,
+  "training_tasks": 480,
+  "training_examples": 637,
+  "seconds": 4173.9237129999965,
+  "adapter_directory": "C:\\Users\\ZOE\\Desktop\\MP3\\MP3_HANDOFF_20261112\\MP3_WORKSPACE\\outputs\\self_correction_correction_20261115_113808\\adapter",
+  "frozen_base_unchanged": true,
+  "frozen_base_fingerprint_before": "e5bc97033d2d1e1844144043b8989af3ddb8c8c639c0076b94bb947dc103b835",
+  "frozen_base_fingerprint_after": "e5bc97033d2d1e1844144043b8989af3ddb8c8c639c0076b94bb947dc103b835",
+  "gpu_peak_allocated_bytes": 6501044224,
+  "gpu_peak_reserved_bytes": 12914262016,
+  "adapter_tensor_count": 112,
+  "adapter_files": [
+    {
+      "file": "adapter_config.json",
+      "bytes": 923,
+      "sha256": "36ffa179c97ed1f777d83eeeb9b43e6854b7ff6706fd1c165c0582196a428476"
+    },
+    {
+      "file": "adapter_model.safetensors",
+      "bytes": 4602248,
+      "sha256": "753627ebfd93cf615f2825716d175bdbf43e6f618ad8eaaf6dcb963580ca54f9"
+    }
+  ],
+  "validation_accessed": false,
+  "test_accessed": false
+}

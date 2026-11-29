@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "tasks": 120,
+  "matching_model_calls": 164,
+  "model_loaded": false,
+  "mode": "Exact recorded model-input/output and tool-trace replay; not fresh CPU accuracy"
+}

@@ -1,0 +1,8 @@
+{
+  "returncode": 0,
+  "seconds": 4806.908297300106,
+  "peak_process_working_set_bytes": 5012656128,
+  "sampled_peak_tree_rss_bytes": 4098428928,
+  "sampled_cpu_seconds": 16534.40625,
+  "device": "cpu"
+}

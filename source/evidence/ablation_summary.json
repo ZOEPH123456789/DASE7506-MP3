@@ -1,0 +1,90 @@
+{
+  "weak_evidence": {
+    "correct": 89,
+    "n": 120,
+    "config": {
+      "rules": true,
+      "check_ranker": false,
+      "select_ranker": false,
+      "first_match": true,
+      "extra_checks_after_match": 1,
+      "final_semantics": true,
+      "weak_evidence": true,
+      "pair_selector": false,
+      "semantic_rules": false,
+      "adaptive_second": false
+    }
+  },
+  "pair_selector": {
+    "correct": 97,
+    "n": 120,
+    "config": {
+      "rules": true,
+      "check_ranker": false,
+      "select_ranker": false,
+      "first_match": true,
+      "extra_checks_after_match": 1,
+      "final_semantics": true,
+      "weak_evidence": true,
+      "pair_selector": true,
+      "semantic_rules": false,
+      "adaptive_second": false
+    },
+    "gain_ids": [
+      "validation-6d8add77db18ef60",
+      "validation-536cac19f45fc4fc",
+      "validation-0e21eef6ed8ada4e",
+      "validation-f76a31ffe49ff88d",
+      "validation-3625496ea0b7be64",
+      "validation-15c0ae475aa5b12c",
+      "validation-ef4c177afd66ae16",
+      "validation-34dc16c5398be753",
+      "validation-fc40627f0b0bab17",
+      "validation-a0e12c20a24ba6f2"
+    ],
+    "loss_ids": [
+      "validation-aee6e8c41e83cad0",
+      "validation-136348e30ccdd152"
+    ]
+  },
+  "semantic_candidates": {
+    "correct": 98,
+    "n": 120,
+    "config": {
+      "rules": true,
+      "check_ranker": false,
+      "select_ranker": false,
+      "first_match": true,
+      "extra_checks_after_match": 1,
+      "final_semantics": true,
+      "weak_evidence": true,
+      "pair_selector": true,
+      "semantic_rules": true,
+      "adaptive_second": false
+    },
+    "gain_ids": [
+      "validation-a75b7764fcacce68"
+    ],
+    "loss_ids": []
+  },
+  "adaptive_second": {
+    "correct": 99,
+    "n": 120,
+    "config": {
+      "rules": true,
+      "check_ranker": false,
+      "select_ranker": false,
+      "first_match": true,
+      "extra_checks_after_match": 1,
+      "final_semantics": true,
+      "weak_evidence": true,
+      "pair_selector": true,
+      "semantic_rules": true,
+      "adaptive_second": true
+    },
+    "gain_ids": [
+      "validation-de306200a6efff23"
+    ],
+    "loss_ids": []
+  }
+}

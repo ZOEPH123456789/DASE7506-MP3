@@ -1,0 +1,82 @@
+{
+  "status": "Final English submission export; no new training or evaluation",
+  "system": "Frozen Qwen3-0.6B plus existing correction LoRA and feedback-driven structural controller",
+  "repo": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "actual_parameters": 597196800,
+  "adapter_parameters": 1146880,
+  "adapter_sha256": "753627ebfd93cf615f2825716d175bdbf43e6f618ad8eaaf6dcb963580ca54f9",
+  "validation_cpu": {
+    "correct": 97,
+    "n": 120,
+    "instances_per_task": 3
+  },
+  "validation_gpu": {
+    "correct": 99,
+    "n": 120,
+    "instances_per_task": 3
+  },
+  "test_evaluated": true,
+  "english_report_ready": true,
+  "linux_verified": true,
+  "original_runtime_hashes": {
+    "cpu_controller.py": "e806ae08b5a8aee19513713f78605c302ffff101c5cdbf7fdf3098c58a9d74a9",
+    "input_views.py": "74cc5ed7f9c74e44e313f29fd37aa62e8d9cb3e1c71329d63cf51d0d648e0d36",
+    "ledger.py": "ecc47cb6819c1c4d37f28db983a4aa455c9e2b4e549eb67f7422c4482ed878f2",
+    "legacy_agent.py": "57d0ec55b1a9e1db6ad1036e15c72d343d0751834c5685e177ce8b3669a79a2f",
+    "local_model.py": "34da0af71606a50b3dba3dbd7b8ffe7f7cbd858b58720e204346e495a872afd3",
+    "ranking.py": "91733fb4ea0b292022ca3e43d647fb818356b2b0c6dce46333ce2c61a27889cf",
+    "repairs.py": "04b93f45b9caea2f424b57c1e8b97fcae5ed731e17859257e07d0ac098746ad3",
+    "schema_checks.py": "0db27d30954b24c9923017a0a316f2769def621c8f61f5e5fa7dea50afdcb437",
+    "semantics.py": "971a648659a01a0c12ac30be3f89af8054aabde856b3e6de9e125b1be7ea332e",
+    "semantic_repairs.py": "3d3254f1ecfc841bac3d35101d88be9c2cb9632d90b5f52e448a058ee303ed26",
+    "submission.py": "10cb717c569ca7ded9d54e539a9e962d741776ea8d85e406c3907caf5ba7c467",
+    "pair_selector.json": "22e9a3bde93ebb9a86e7d30b665bcaa5c62154b4e979f1446d4a231980fe6d18",
+    "check_ranker.json": "5b413592d600e663dcd480cf93bb2632f8a48cb3263eaf8f05c3da096b05deae",
+    "select_ranker.json": "364e513a84f418fa8df53efc06f16ba9cc2fb1b450329ecdd8cf1da66c1fcdcf"
+  },
+  "deployment_only_change": "local_model.py accepts bundled asset manifest if custom base metadata is absent; query algorithms/config/weights unchanged",
+  "test": {
+    "environment": "Windows CPU",
+    "correct": 181,
+    "n": 240,
+    "instances_per_task": 3,
+    "scorer_sha256": "87870af26173fbe6d8994e4de179fb272ef1fadf7dcaafc2e7b4c814c61ec95b",
+    "predictions_sha256": "a0f1940da1f4f4451b5dd5a85a6f32e0d66f3ae4c0f65c72027ca0ddfc27f2d3",
+    "test_used_for_tuning": false,
+    "outputs_preserved_unchanged": true
+  },
+  "test_windows_resources": {
+    "predict": {
+      "returncode": 0,
+      "seconds": 4806.908297300106,
+      "peak_process_working_set_bytes": 5012656128,
+      "sampled_peak_tree_rss_bytes": 4098428928,
+      "sampled_cpu_seconds": 16534.40625,
+      "device": "cpu"
+    },
+    "score": {
+      "returncode": 0,
+      "seconds": 42.44188620010391,
+      "peak_process_working_set_bytes": 48308224,
+      "sampled_peak_tree_rss_bytes": 125562880,
+      "sampled_cpu_seconds": 19.34375,
+      "device": "cpu"
+    }
+  },
+  "linux_verification_scope": "Three live validation episodes only; no full Linux benchmark",
+  "linux_smoke": {
+    "n": 3,
+    "correct": 2,
+    "prediction_seconds": 56.375739734000035,
+    "scoring_seconds": 0.228573793999999,
+    "peak_rss_bytes": 4860649472,
+    "threads": 4,
+    "model_loads": 1,
+    "model_calls": 4,
+    "platform": "Linux-5.15.0-203-generic-x86_64-with-glibc2.35",
+    "python": "3.12.14 (main, Sep 29 2026, 15:01:18) [Clang 22.1.3 ]",
+    "full_benchmark": false,
+    "predictions_and_traces_match_windows": true
+  }
+}

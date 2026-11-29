@@ -1,0 +1,12 @@
+{
+  "rules": true,
+  "check_ranker": false,
+  "select_ranker": false,
+  "first_match": true,
+  "extra_checks_after_match": 1,
+  "final_semantics": true,
+  "weak_evidence": true,
+  "pair_selector": false,
+  "semantic_rules": false,
+  "adaptive_second": false
+}

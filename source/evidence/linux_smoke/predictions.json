@@ -1,0 +1,748 @@
+{
+  "protocol": "dase7506-sql-repair-v1",
+  "split": "validation",
+  "budget": 8,
+  "bank_sha256": "ccb66ffc9214bb9484b278718acf7eae55afac7c4d4afa25ee03f74ad3fea6eb",
+  "manifest_sha256": "bf7a517249ebe31b9cad8cbf5d6598fde98316d89f9aa1172cae3ad83289a6bc",
+  "predictions": [
+    {
+      "id": "validation-3c4d5ecbd3a4ffc8",
+      "sql": "SELECT headquarters FROM company GROUP BY headquarters HAVING count(*)  >=  2",
+      "trace": [
+        {
+          "tool": "check",
+          "sql": "SELECT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(employment.Company_ID) >= 2\n);",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Headquarters"
+            ],
+            "rows": [],
+            "row_count": 0,
+            "truncated": false,
+            "error": null,
+            "matches_example": false
+          }
+        },
+        {
+          "tool": "repair_hint",
+          "observation": [
+            "SELECT DISTINCT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(DISTINCT People_ID) >= 2\n);",
+            "SELECT DISTINCT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(DISTINCT People_ID) >= 2\n);",
+            "SELECT DISTINCT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(DISTINCT People_ID) >= 2\n);",
+            "SELECT DISTINCT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(DISTINCT People_ID) >= 2\n);"
+          ]
+        },
+        {
+          "tool": "schema",
+          "observation": [
+            {
+              "name": "company",
+              "columns": [
+                {
+                  "name": "Company_ID",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "Name",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Headquarters",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Industry",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Sales_in_Billion",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Profits_in_Billion",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Assets_in_Billion",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Market_Value_in_Billion",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "employment",
+              "columns": [
+                {
+                  "name": "Company_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "People_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 2
+                },
+                {
+                  "name": "Year_working",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "people",
+                  "from": "People_ID",
+                  "to": "People_ID"
+                },
+                {
+                  "table": "company",
+                  "from": "Company_ID",
+                  "to": "Company_ID"
+                }
+              ]
+            },
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "People_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "Age",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Name",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Nationality",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Graduation_College",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            }
+          ]
+        },
+        {
+          "tool": "check",
+          "sql": "SELECT DISTINCT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(DISTINCT People_ID) >= 2\n);",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Headquarters"
+            ],
+            "rows": [],
+            "row_count": 0,
+            "truncated": false,
+            "error": null,
+            "matches_example": false
+          }
+        },
+        {
+          "tool": "check",
+          "sql": "SELECT headquarters FROM company GROUP BY headquarters HAVING count(*)  >=  2",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Headquarters"
+            ],
+            "rows": [
+              [
+                "China"
+              ],
+              [
+                "USA"
+              ]
+            ],
+            "row_count": 2,
+            "truncated": false,
+            "error": null,
+            "matches_example": true
+          }
+        },
+        {
+          "tool": "submit",
+          "sql": "SELECT headquarters FROM company GROUP BY headquarters HAVING count(*)  >=  2"
+        }
+      ],
+      "tool_calls": 5
+    },
+    {
+      "id": "validation-a402046f584d4813",
+      "sql": "SELECT Student.Age FROM Student WHERE LName = 'Linda Smith';",
+      "trace": [
+        {
+          "tool": "check",
+          "sql": "SELECT Student.Age FROM Student WHERE LName = 'Linda Smith';",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Age"
+            ],
+            "rows": [],
+            "row_count": 0,
+            "truncated": false,
+            "error": null,
+            "matches_example": true
+          }
+        },
+        {
+          "tool": "repair_hint",
+          "observation": [
+            "SELECT Age FROM Student WHERE LName = 'Smith' AND Fname = 'Linda';",
+            "SELECT Age FROM Student WHERE LName = 'Smith' AND Fname = 'Linda';",
+            "SELECT Age FROM Student WHERE LName = 'Smith' AND Fname = 'Linda';",
+            "SELECT Age FROM Student WHERE LName = 'Smith' AND Fname = 'Linda';"
+          ]
+        },
+        {
+          "tool": "schema",
+          "observation": [
+            {
+              "name": "Restaurant",
+              "columns": [
+                {
+                  "name": "ResID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "ResName",
+                  "type": "VARCHAR(100)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Address",
+                  "type": "VARCHAR(100)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Rating",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "Restaurant_Type",
+              "columns": [
+                {
+                  "name": "ResTypeID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "ResTypeName",
+                  "type": "VARCHAR(40)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "ResTypeDescription",
+                  "type": "VARCHAR(100)",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "Student",
+              "columns": [
+                {
+                  "name": "StuID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "LName",
+                  "type": "VARCHAR(12)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Fname",
+                  "type": "VARCHAR(12)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Age",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Sex",
+                  "type": "VARCHAR(1)",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Major",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Advisor",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "city_code",
+                  "type": "VARCHAR(3)",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "Type_Of_Restaurant",
+              "columns": [
+                {
+                  "name": "ResID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "ResTypeID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "Restaurant_Type",
+                  "from": "ResTypeID",
+                  "to": "ResTypeID"
+                },
+                {
+                  "table": "Restaurant",
+                  "from": "ResID",
+                  "to": "ResID"
+                }
+              ]
+            },
+            {
+              "name": "Visits_Restaurant",
+              "columns": [
+                {
+                  "name": "StuID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "ResID",
+                  "type": "INTEGER",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Time",
+                  "type": "TIMESTAMP",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Spent",
+                  "type": "FLOAT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "Restaurant",
+                  "from": "ResID",
+                  "to": "ResID"
+                },
+                {
+                  "table": "Student",
+                  "from": "StuID",
+                  "to": "StuID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "check",
+          "sql": "SELECT Age FROM Student WHERE LName = 'Smith' AND Fname = 'Linda';",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Age"
+            ],
+            "rows": [],
+            "row_count": 0,
+            "truncated": false,
+            "error": null,
+            "matches_example": true
+          }
+        },
+        {
+          "tool": "check",
+          "sql": "SELECT Age FROM Student WHERE Lname  =  'Linda Smith'",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "Age"
+            ],
+            "rows": [],
+            "row_count": 0,
+            "truncated": false,
+            "error": null,
+            "matches_example": true
+          }
+        },
+        {
+          "tool": "submit",
+          "sql": "SELECT Student.Age FROM Student WHERE LName = 'Linda Smith';"
+        }
+      ],
+      "tool_calls": 5
+    },
+    {
+      "id": "validation-8be8e9f30c5ed3cc",
+      "sql": "SELECT max(Silver) ,  min(Silver) FROM club_rank",
+      "trace": [
+        {
+          "tool": "check",
+          "sql": "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "min_silver",
+              "max_silver"
+            ],
+            "rows": [
+              [
+                1.0,
+                11.0
+              ]
+            ],
+            "row_count": 1,
+            "truncated": false,
+            "error": null,
+            "matches_example": false
+          }
+        },
+        {
+          "tool": "repair_hint",
+          "observation": [
+            "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+            "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+            "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+            "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;"
+          ]
+        },
+        {
+          "tool": "schema",
+          "observation": [
+            {
+              "name": "club",
+              "columns": [
+                {
+                  "name": "Club_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Region",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Start_year",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "club_rank",
+              "columns": [
+                {
+                  "name": "Rank",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "Club_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 2
+                },
+                {
+                  "name": "Gold",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Silver",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Bronze",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Total",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "club",
+                  "from": "Club_ID",
+                  "to": "Club_ID"
+                }
+              ]
+            },
+            {
+              "name": "competition",
+              "columns": [
+                {
+                  "name": "Competition_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "Year",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Competition_type",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Country",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": []
+            },
+            {
+              "name": "competition_result",
+              "columns": [
+                {
+                  "name": "Competition_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "Club_ID_1",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 2
+                },
+                {
+                  "name": "Club_ID_2",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 3
+                },
+                {
+                  "name": "Score",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "competition",
+                  "from": "Competition_ID",
+                  "to": "Competition_ID"
+                },
+                {
+                  "table": "club",
+                  "from": "Club_ID_2",
+                  "to": "Club_ID"
+                },
+                {
+                  "table": "club",
+                  "from": "Club_ID_1",
+                  "to": "Club_ID"
+                }
+              ]
+            },
+            {
+              "name": "player",
+              "columns": [
+                {
+                  "name": "Player_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 1
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Position",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Club_ID",
+                  "type": "INT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Apps",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Tries",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Goals",
+                  "type": "TEXT",
+                  "not_null": false,
+                  "pk": 0
+                },
+                {
+                  "name": "Points",
+                  "type": "REAL",
+                  "not_null": false,
+                  "pk": 0
+                }
+              ],
+              "foreign_keys": [
+                {
+                  "table": "club",
+                  "from": "Club_ID",
+                  "to": "Club_ID"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tool": "check",
+          "sql": "SELECT max(Silver) ,  min(Silver) FROM club_rank",
+          "observation": {
+            "ok": true,
+            "columns": [
+              "max(Silver)",
+              "min(Silver)"
+            ],
+            "rows": [
+              [
+                11.0,
+                1.0
+              ]
+            ],
+            "row_count": 1,
+            "truncated": false,
+            "error": null,
+            "matches_example": true
+          }
+        },
+        {
+          "tool": "submit",
+          "sql": "SELECT max(Silver) ,  min(Silver) FROM club_rank"
+        }
+      ],
+      "tool_calls": 4
+    }
+  ],
+  "prediction_seconds": 56.375739734000035,
+  "subset_task_ids": [
+    "validation-3c4d5ecbd3a4ffc8",
+    "validation-a402046f584d4813",
+    "validation-8be8e9f30c5ed3cc"
+  ],
+  "mode": "portability_smoke",
+  "full_benchmark": false
+}

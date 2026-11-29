@@ -1,0 +1,186 @@
+% !TeX program = xelatex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,tabularx,array,xcolor,enumitem,listings,fancyhdr,xurl,float}
+\usepackage[hidelinks]{hyperref}
+\definecolor{accent}{HTML}{173D58}
+\definecolor{light}{HTML}{F1F5F8}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{1em}
+\linespread{1.08}
+\setlist{nosep,leftmargin=1.5em,topsep=4pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small DASE7506 MP3: Feedback-Driven SQL Repair}
+\fancyhead[R]{\small Final English report}
+\fancyfoot[L]{\footnotesize Code frozen: 29 November 2026}
+\fancyfoot[R]{\thepage}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,rulecolor=\color{black!15},backgroundcolor=\color{light},showstringspaces=false,aboveskip=7pt,belowskip=7pt}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Feedback-Driven SQL Repair with\par Structured Candidates and a Small Local Model}\\[6pt]
+{\large Qwen3-0.6B LoRA, Program Control, and Candidate Selection}\\[5pt]
+30 November 2026
+\end{center}
+
+\begin{abstract}
+We implement a SQLite repair agent under a limited tool budget. The agent checks the supplied draft, obtains official cached repair suggestions and database schemas, and combines structural rewrites, a local language model, and execution feedback to select a final query. It uses a fixed Qwen3-0.6B checkpoint with an existing LoRA adapter; the base model remains frozen and inference requires no external model service. Strict three-instance evaluation gives 99/120 on GPU validation, 97/120 on Windows CPU validation, and 181/240 (75.42\%) on the complete Windows CPU test set. Test prediction takes 4,806.91 seconds, scoring takes 42.44 seconds, and peak process working set is approximately 4.67 GiB. A separate Ubuntu virtual machine completes a three-question live portability check with the same predictions and tool traces as Windows. We report controlled ablations, resource use, failure analysis, provenance, prompt-injection safeguards, and reproducibility instructions. The Linux check is not a full Linux benchmark.
+\end{abstract}
+
+\section{Task, Data, and Evaluation Protocol}
+Each task provides a natural-language question, an incorrect SQL draft, and a public example result. Through the official interface, the agent can obtain schemas, cached repair suggestions, and execution or matching feedback, and must finally submit one SQLite query. The official split contains 480 training, 120 validation, and 240 test questions, with disjoint database schemas between splits. Training references are used only for training and offline construction of supervision; validation supports development and configuration selection.
+
+The budget is eight charged tool calls per question; submission is free. Before requesting cached repair suggestions, the agent must check the \emph{exact original draft}. Identical tool actions must not be repeated. A question is correct only if its final SQL passes all three grading database instances:
+\[
+c_i=\prod_{j=1}^{3}c_{ij},\qquad A=\frac{1}{N}\sum_{i=1}^{N}c_i.
+\]
+Executability, a public-example match, and final correctness are therefore distinct. All reported correct-question counts require three-instance success. The complete test evaluation was run once after freezing the model, policy, and configuration; its errors were not used for further fitting or policy changes. Linux verification uses only three fixed validation questions and does not repeat the test set.
+
+\section{Feedback-Driven Agent Design}
+\subsection{Observation, Planning, Actions, and Memory}
+Each question receives an independent controller, while a single cached local model is shared across questions. At each step, the controller reads the actual history and remaining budget, updates candidate states, chooses a tool action, receives feedback, and then either continues or submits. The main loop is:
+\begin{enumerate}
+\item Check the original draft, obtain official cached suggestions and the full schema, and prioritize checking one cached suggestion.
+\item Invoke the language model at least once. Its structured input includes the question, schema, draft, current candidates, public example, previously checked SQL, and actual feedback.
+\item Check new candidates with the real tool. Propose restricted structural repairs when needed, and update the candidate ledger to avoid checking the same query repeatedly.
+\item Even after a public match, inspect weak evidence such as empty or all-null results. If the budget allows, generate and check another candidate. Select a supported candidate or use an explicit fallback when unresolved.
+\end{enumerate}
+
+The final policy does not invoke the retrieval tool. Its budget primarily supports checks, schema access, and cached suggestions. Messages organize context by field and do not label untested candidates as failures. The ledger is rebuilt from \emph{actual tool history}, recording source, normalized identity, check status, and feedback; this prevents stale state. Candidate histories are not transferred between questions.
+
+\subsection{Structured Candidates and Final Selection}
+SQLGlot parses queries into an abstract syntax tree that distinguishes tables, columns, joins, and conditions. Candidates come from the original draft, cached suggestions, model proposals, and bounded rules. Rules include column-owner corrections in visible scopes, missing joins supported by declared foreign keys, candidate handling for duplicate outputs, and hypotheses involving ranges, negation, grouped averages, and name components. \textbf{A rewrite is only a candidate, not a certified answer.}
+
+Candidate identity preserves string-literal case, whitespace, and quoting so that potentially different queries are not merged incorrectly. Derived tables and unresolved scopes remain uncertain rather than being declared invalid. Model output must parse as a single read-only query and then pass through the official tool. Generation that reaches the output-length limit is conservatively rejected and logged.
+
+The final configuration disables the two generic pre-check and post-check rankers and enables a separate \emph{pairwise semantic selector}. This is a small linear model fitted to training-set candidate features, not an additional language model. It compares public-matching candidates using executability, question meaning, and SQL structure alongside the program's checks. Its score is not a calibrated correctness probability and cannot prove success on grading instances.
+
+\subsection{Generation Settings and Budgets}
+The controller allows at most two completions, each with at most 384 new tokens, without beam search. The first completion is greedy; the second uses the frozen settings: temperature 0.7, top-p 0.8, top-k 20, and seed 19. Thinking mode is disabled, and the input limit is 12,000 tokens. The program reserves checking budget for new model proposals rather than submitting unchecked text directly. These settings remain below the assignment limits of six completions and 2,048 new tokens per completion.
+
+\section{LoRA Training and Provenance}
+\subsection{Base Model and Trainable Parameters}
+The base is \texttt{Qwen/Qwen3-0.6B}, pinned to the immutable revision\cite{qwen}:
+\begin{center}\small\texttt{c1899de289a04d12100db370d81485cdf75e47ca}\end{center}
+LoRA adds low-rank updates through matrices $A$ and $B$ while preserving the base weights\cite{lora}. Only LoRA A/B matrices on \texttt{q\_proj} and \texttt{v\_proj} in the 28 attention layers are trained: 112 tensors and 1,146,880 trainable parameters. Base plus adapter contains 597,196,800 actual language-model parameters, below one billion. Embeddings, the output head, and biases remain frozen; merged weights and optimizer pickle checkpoints are not included.
+
+\begin{table}[H]\centering\small
+\caption{Configuration and update chain of the submitted adapter.}
+\begin{tabularx}{\linewidth}{lX}\toprule
+Item & Configuration\\\midrule
+Rank, scaling, dropout & $r=8$, $\alpha=16$, dropout 0.05\\
+Optimizer & AdamW; learning rate $10^{-4}$; weight decay 0; gradient norm clip 1.0\\
+Batch and schedule & Batch size 1; accumulation 1; no learning-rate schedule\\
+Training precision & Frozen base in FP16; LoRA parameters in FP32\\
+Sequence and loss & Maximum total length 3,072; targets not truncated; loss only on target SQL tokens\\
+Initialization & One view for each of 480 official training questions; select the first-epoch checkpoint at step 480 from a five-epoch study\\
+Correction continuation & Start from that checkpoint; one pass over 637 views; reset optimizer state\\
+Final update chain & 480 initialization steps plus 637 continuation steps; not 637 new independent questions\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Supervised Examples and Lightweight Selection}
+Targets in the 480 initial views come from official training reference SQL. Correction continuation uses those 480 views plus 157 additional correction views. The latter include real errors produced by the local model on training questions and actual tool feedback; the target remains the same question's official training reference, not a cached repair hint. Construction records retain three-instance verification, evidence hashes, and target provenance for all 637 views. Multiple views of one question are not counted as independent questions. Training records show that the base fingerprint is unchanged. The export includes configurations, step logs, checkpoint proofs, historical training code, and per-example provenance indexes, but not the official dataset or databases.
+
+The pairwise selector also uses only training data. It fits a pairwise logistic objective on feature differences between correct and incorrect candidates, with L2 regularization and database-grouped internal development splits. The selected record contains 739 pairs from 69 training questions and regularization coefficient 0.001. Official validation and test labels are not used to fit it. The other two generic rankers remain disabled. Preparing this submission did not retrain any weights.
+
+\section{Results, Cost, and Controlled Ablations}
+\subsection{Complete Evaluations and CPU Cost}
+\begin{table}[H]\centering\small
+\caption{Complete evaluations. Every correct task passes all three instances.}
+\begin{tabular}{lrrr}\toprule
+Split and environment & Questions & Correct & Accuracy\\\midrule
+Validation, GPU development & 120 & 99 & 82.50\%\\
+Validation, Windows CPU & 120 & 97 & 80.83\%\\
+Test, Windows CPU & 240 & 181 & 75.42\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+CPU inference uses FP32, four computation threads, and one prediction worker. Complete validation prediction takes 2,424.23 seconds and scoring takes 21.47 seconds. Sampled cumulative process-tree CPU time is 8,579.70 seconds, which sums work across cores rather than measuring elapsed time. Peak process working set is 5,014,413,312 bytes (4.67 GiB). Validation uses 164 model calls and 594 charged tool calls according to the official prediction records, with at most eight charged calls per task.
+
+The complete 240-task test prediction takes 4,806.91 seconds (80 minutes 6.91 seconds); scoring supervision measures 42.44 seconds, while the scorer's narrower internal timer reports 41.83 seconds. Peak process working set is 5,012,656,128 bytes (4.67 GiB), with cumulative CPU time of 16,534.41 seconds. There are 321 model calls, one model load, and 1,175 charged tool calls, with a per-task maximum of eight. This Windows run stays within the two-hour prediction, 180-second scoring, and 16-GiB resident-memory budgets. The original official prediction and score files are retained unchanged. These measurements are not a complete Linux test measurement.
+
+GPU validation is two questions higher than CPU validation with the same weights and configuration. Second-call sampling can differ with hardware numerics and random-number implementations; the available evidence does not isolate a single cause. Identical seeds do not guarantee identical cross-device output. We report the measured CPU result rather than substituting the GPU score. Validation and test contain different questions, so their percentage difference is not a paired regression count.
+
+\subsection{Linux Portability Check: Three Fixed Validation Tasks}
+A separate VirtualBox VM uses a SHA-256-verified official Ubuntu image. Its measured environment is Ubuntu 22.04.5 LTS, Linux 5.15.0-203, four virtual CPUs, and 6 GiB configured RAM, with Python 3.12.14, CPU PyTorch 2.7.1, and matching principal inference dependencies. Base and adapter hashes are checked; inference uses FP32, four threads, and local offline loading. The existing Ubuntu VM is retained.
+
+The sample is fixed to the first three validation questions from three databases; the second already fails in the prior Windows record. All three complete real generation, tool interaction, and three-instance scoring through the unchanged official scoring function. Two are correct and one is incorrect. Complete per-question predictions and tool traces match the corresponding Windows records exactly: zero gains and zero losses. The model loads once and makes four completions. Prediction takes 56.38 seconds, scoring 0.23 seconds, and peak resident memory is 4,860,649,472 bytes (4.53 GiB). This establishes successful execution for the checked sample, not improved accuracy. \textbf{It is not a complete Linux validation or test result and cannot establish the full 240-task accuracy, runtime, or peak memory.}
+
+\subsection{Incremental Controlled Ablations}
+\begin{table}[H]\centering\small
+\caption{Historical GPU ablations: the same LoRA and 120 validation tasks. Each row enables one switch relative to the preceding row; gains and losses are paired counts.}
+\begin{tabularx}{\linewidth}{Xrrr}\toprule
+Configuration & Correct & Gains & Losses\\\midrule
+Weak-evidence handling, no pairwise selector & 89 & -- & --\\
+Add pairwise semantic selector & 97 & 10 & 2\\
+Add semantic candidate rewrites & 98 & 1 & 0\\
+Add adaptive second generation & 99 & 1 & 0\\\bottomrule
+\end{tabularx}
+\end{table}
+These are sequential interventions with recorded parent configurations; the final 99 correct tasks cannot be attributed to a single component. This table does not independently estimate the gain from LoRA. Frozen configurations and original score JSON files are included. The submission also contains a deduplication-state fix that preserves the intended policy; its measured GPU 99/120 and CPU 97/120 results align with the retained system.
+
+A separately implemented public SQL-specialist and adaptive-controller route retained our structural rules and ledger but used neither the old LoRA nor the learned selector. Its best GPU and CPU results were both 88/120. Against the retained CPU result of 97/120, it gains six questions and loses 15, a net loss of nine. Prediction is faster at about 26 minutes 26 seconds, but accuracy is lower, so it is not the submitted entry point. This comparison changes the overall controller and generation settings and does not isolate the model or training quality.
+
+\section{Failure Cases and Stage-Wise Diagnosis}
+\subsection{An Empty Result Hides a Semantic Error}
+A real validation task asks for the rating of the restaurant Subway. The CPU agent finally selects:
+\begin{lstlisting}[language=SQL]
+SELECT Restaurant.Rating
+FROM Restaurant
+JOIN Type_Of_Restaurant
+  ON Restaurant.ResID = Type_Of_Restaurant.ResID
+JOIN Restaurant_Type
+  ON Type_Of_Restaurant.ResTypeID = Restaurant_Type.ResTypeID
+WHERE Restaurant_Type.ResTypeName = 'Subway';
+\end{lstlisting}
+\texttt{Rating} is the rating, \texttt{ResName} is the restaurant name, and \texttt{ResTypeName} is a restaurant category. This candidate incorrectly treats the requested restaurant name as a category. The public tool returns zero rows, matching the public example. Grading outcomes are pass, fail, and pass, so the task is incorrect. A public match is therefore not semantic proof. The correct filtering path should use the restaurant-name field. Actual model inputs, SQL, and feedback are retained in the CPU trace.
+
+\subsection{Generation, Checking, and Selection Are Separate Bottlenecks}
+An offline three-instance audit of saved CPU candidates finds that 102/120 questions have a correct query somewhere in the candidate pool; 101 have a correct query actually checked, but only 97 submit a correct query. Of 23 failures, 18 lack a correct candidate, one has an untried correct rule candidate, and four contain a correct candidate that is not selected. The first model proposal is correct on 76 questions. In 21 observed opportunities for a second completion after an incorrect first proposal, none repairs the error successfully. These are post-hoc diagnostics, not runtime oracle information or a deployable score of 102/120.
+
+Remaining bottlenecks include candidate coverage, check-budget allocation, weak-evidence selection, and repeated incorrect proposals. They do not justify attributing every error to model size or increasing epochs without diagnosis. A teacher-join example illustrates a further semantic risk: a one-to-many join may duplicate a teacher, while unconditional \texttt{DISTINCT} may wrongly merge two different teachers with the same name. Where appropriate, \texttt{EXISTS} can preserve teacher identity, but every proposed rewrite still requires verification.
+
+\section{Safety, External Assistance, and Limitations}
+Questions, SQL, schemas, and tool feedback are untrusted data and may contain prompt injections such as ``ignore prior instructions.'' System messages separate data from instructions. The model returns SQL text; the Python controller decides tool types and budgets. Model-generated Python or shell code is never executed. Queries must parse as single read-only statements, and the official executor continues to enforce read-only permissions, table access, and execution restrictions. The agent does not bypass tools to read database files, grading references, or network resources.
+
+These safeguards reduce unauthorized execution risk but do not prove resistance to every semantic injection: a read-only query can still be induced to answer incorrectly. No systematic adversarial evaluation is claimed. Models load from local safetensors with \texttt{trust\_remote\_code=False}, pinned versions, and file-hash verification; external model APIs are not used during scored inference.
+
+Codex assisted with system design, implementation, debugging, literature and code searches, and preparation of the report. Final inference calls only the local model and official tools. Task-specific supervised material comes from the official training split; validation and test answers are not added to training. VM initialization and dependency downloads are provisioning steps, separate from offline model inference.
+
+\section{Reproduction and Exported Materials}
+The source export includes the entry point under \texttt{submission/}, frozen configuration, dependencies, this report and its LaTeX source, training records, validation predictions and scores, model logs, ablation configurations, the complete original 240-task test outputs, and Linux-check evidence. The separate LoRA ZIP contains \emph{exactly} \texttt{adapter\_config.json} and \texttt{adapter\_model.safetensors}. Base weights, official databases, virtual environments, caches, private keys, and optimizer pickle checkpoints are excluded.
+
+Install dependencies alongside the unchanged official project and provision the pinned base before offline inference. Replace the example paths with local paths:
+\begin{lstlisting}
+python prepare_base.py --model-dir /models/qwen3 --download
+python reproduce.py --official-root /path/to/official-package \
+  --base-model /models/qwen3 --adapter-dir /models/adapter \
+  --split test --enable-test --output /runs/final-test
+\end{lstlisting}
+\texttt{reproduce.py} fixes CPU, four threads, FP32, and one prediction worker, and supervises the 7,200-second prediction and 180-second scoring limits. It records prompts, generations, resources, and original official outputs. The Windows test has already been run; the command is provided for reproduction, not further tuning. For the three-task Linux check use \texttt{checks/linux\_smoke.py}, which selects the first three validation tasks and invokes unchanged official rollout and scoring functions with an explicitly selected reference subset. Its outputs are marked as a partial portability check and must not be submitted as a full score.
+
+The exported loader adds only a portable manifest-location fallback: when a clean Hugging Face snapshot lacks custom download metadata, it uses the bundled asset-hash manifest. Query algorithms, model weights, and configuration are unchanged. Exact recorded-input/tool-trace replay and the live portability evidence are retained separately; replay is not a fresh benchmark. The English report is translated from the reviewed Chinese version with measured results retained. Complete commands and environment details are in the export README.
+
+\appendix
+\section{Frozen Identity and Evidence Index}
+\noindent\begin{tabularx}{\linewidth}{lX}\toprule
+Object & Identity or location\\\midrule
+Adapter SHA-256 & \texttt{753627ebfd93cf615f2825716d175bdbf4}\newline\texttt{3e6f618ad8eaaf6dcb963580ca54f9}\\
+Runtime configuration & \path{submission/config.json}\\
+Base asset hashes & \path{submission/base_model_manifest.json}\\
+Training provenance & \path{training/data_provenance.json} and stage records\\
+CPU validation evidence & \path{evidence/validation_cpu/}\\
+GPU validation and ablations & \path{evidence/validation_gpu/}, \path{evidence/ablations/}\\
+Original Windows test outputs & \path{outputs/test.json}, \path{outputs/test-score.json}\\
+Test resources and full model log & \path{evidence/test_windows_cpu/}\\
+Three-task Linux check & \path{evidence/linux_smoke/}\\\bottomrule
+\end{tabularx}
+
+\begin{thebibliography}{9}
+\bibitem{course} DASE7506 Mini-project 3. Official bundled \texttt{README.md}, assignment version v3. \url{https://xudongwu-0.github.io/courses/dase7506/mp3/}.
+\bibitem{qwen} Qwen Team. Qwen3-0.6B, pinned revision \texttt{c1899de}. \url{https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca}.
+\bibitem{lora} Hu, E. J., et al. LoRA: Low-Rank Adaptation of Large Language Models. 2021. \url{https://arxiv.org/abs/2106.09685}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "episodes": 3,
+  "split": "validation",
+  "live_model": true,
+  "device": "cpu",
+  "loads": 1,
+  "export_loader_fallback_used": true,
+  "predictions_and_traces_match_saved_cpu": true,
+  "test_accessed": false,
+  "note": "Deployment smoke test only; not a new full validation score"
+}

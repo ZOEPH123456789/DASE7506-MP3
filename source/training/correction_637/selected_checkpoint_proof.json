@@ -1,0 +1,15 @@
+{
+  "step": 637,
+  "frozen_base_unchanged": true,
+  "frozen_base_fingerprint": "e5bc97033d2d1e1844144043b8989af3ddb8c8c639c0076b94bb947dc103b835",
+  "files": [
+    {
+      "file": "adapter_config.json",
+      "sha256": "36ffa179c97ed1f777d83eeeb9b43e6854b7ff6706fd1c165c0582196a428476"
+    },
+    {
+      "file": "adapter_model.safetensors",
+      "sha256": "753627ebfd93cf615f2825716d175bdbf43e6f618ad8eaaf6dcb963580ca54f9"
+    }
+  ]
+}

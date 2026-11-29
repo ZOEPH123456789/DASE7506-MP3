@@ -1,0 +1,14 @@
+{
+  "episodes": 3,
+  "full_benchmark": false,
+  "windows_correct": 2,
+  "linux_correct": 2,
+  "exact_episode_matches": [
+    true,
+    true,
+    true
+  ],
+  "official_modules_unchanged": true,
+  "runtime_frozen": true,
+  "test_rerun": false
+}

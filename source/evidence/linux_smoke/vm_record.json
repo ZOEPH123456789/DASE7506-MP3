@@ -1,0 +1,12 @@
+{
+  "name": "MP3 Linux Smoke 20261129",
+  "folder": "C:\\Users\\ZOE\\VirtualBox VMs\\MP3 Linux Smoke 20261129",
+  "cpus": 4,
+  "memory_MiB": 6144,
+  "disk_MiB": 32768,
+  "ssh_host": "127.0.0.1",
+  "ssh_port": 2229,
+  "user": "mp3",
+  "auth": "local SSH key; no password",
+  "original_vm_modified": false
+}

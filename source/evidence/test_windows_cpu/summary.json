@@ -1,0 +1,19 @@
+{
+  "completed": "2026-11-29T15:39:18.554873",
+  "split": "test",
+  "environment": "Windows CPU",
+  "correct": 181,
+  "n": 240,
+  "accuracy": 75.41666666666667,
+  "three_instances_required": true,
+  "prediction_sha256": "a0f1940da1f4f4451b5dd5a85a6f32e0d66f3ae4c0f65c72027ca0ddfc27f2d3",
+  "score_sha256": "176110e2045ec5d29e81c7aa39e44f042fd76d3b1bed6bb2a82b1087905c758e",
+  "model_calls": 321,
+  "decisions": 240,
+  "model_loads": 1,
+  "tool_calls": 1175,
+  "max_tool_calls": 8,
+  "runtime_frozen": true,
+  "test_used_for_tuning": false,
+  "linux_verified": false
+}

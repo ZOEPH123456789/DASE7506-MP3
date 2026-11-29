@@ -1,0 +1,25 @@
+{
+  "files": {
+    "base_model_manifest.json": "61144e3e7b962240005a25e6889cc5363d7761a30e84a376630581a78b5f627c",
+    "check_ranker.json": "5b413592d600e663dcd480cf93bb2632f8a48cb3263eaf8f05c3da096b05deae",
+    "config.json": "8d928f8490e95d233508ba5ad0a4bb91ce0fc4ca50fc2794c9d229ee32286dca",
+    "cpu_controller.py": "e806ae08b5a8aee19513713f78605c302ffff101c5cdbf7fdf3098c58a9d74a9",
+    "input_views.py": "74cc5ed7f9c74e44e313f29fd37aa62e8d9cb3e1c71329d63cf51d0d648e0d36",
+    "ledger.py": "ecc47cb6819c1c4d37f28db983a4aa455c9e2b4e549eb67f7422c4482ed878f2",
+    "legacy_agent.py": "57d0ec55b1a9e1db6ad1036e15c72d343d0751834c5685e177ce8b3669a79a2f",
+    "local_model.py": "5b2815f28b68e9a02eae0a302c0d3bc6166670bce66a692748904c6410c4907d",
+    "pair_selector.json": "22e9a3bde93ebb9a86e7d30b665bcaa5c62154b4e979f1446d4a231980fe6d18",
+    "ranking.py": "91733fb4ea0b292022ca3e43d647fb818356b2b0c6dce46333ce2c61a27889cf",
+    "repairs.py": "04b93f45b9caea2f424b57c1e8b97fcae5ed731e17859257e07d0ac098746ad3",
+    "schema_checks.py": "0db27d30954b24c9923017a0a316f2769def621c8f61f5e5fa7dea50afdcb437",
+    "selected_simple.json": "8d928f8490e95d233508ba5ad0a4bb91ce0fc4ca50fc2794c9d229ee32286dca",
+    "select_ranker.json": "364e513a84f418fa8df53efc06f16ba9cc2fb1b450329ecdd8cf1da66c1fcdcf",
+    "semantics.py": "971a648659a01a0c12ac30be3f89af8054aabde856b3e6de9e125b1be7ea332e",
+    "semantic_repairs.py": "3d3254f1ecfc841bac3d35101d88be9c2cb9632d90b5f52e448a058ee303ed26",
+    "submission.py": "10cb717c569ca7ded9d54e539a9e962d741776ea8d85e406c3907caf5ba7c467"
+  },
+  "source_archive_sha256": "1355209f664f4c6820ea2216734f978e89ceaecb57d12b374d379a1f7f32ac6d",
+  "authorization": "2026-11-29 user explicitly requested remaining evaluations before report; English still deferred",
+  "test_used_for_tuning": false,
+  "recorded": "2026-11-29T14:14:06.796081"
+}

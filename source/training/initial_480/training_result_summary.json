@@ -1,0 +1,27 @@
+{
+  "completed_steps": 2400,
+  "planned_steps": 2400,
+  "training_tasks": 480,
+  "seconds": 14288.097776299997,
+  "adapter_directory": "C:\\Users\\ZOE\\Desktop\\MP3\\MP3_HANDOFF_20261112\\MP3_WORKSPACE\\outputs\\controlled_lora_r8_e5_20261115_004054\\adapter",
+  "frozen_base_unchanged": true,
+  "frozen_base_fingerprint_before": "e5bc97033d2d1e1844144043b8989af3ddb8c8c639c0076b94bb947dc103b835",
+  "frozen_base_fingerprint_after": "e5bc97033d2d1e1844144043b8989af3ddb8c8c639c0076b94bb947dc103b835",
+  "gpu_peak_allocated_bytes": 5987067392,
+  "gpu_peak_reserved_bytes": 13084131328,
+  "adapter_tensor_count": 112,
+  "adapter_files": [
+    {
+      "file": "adapter_config.json",
+      "bytes": 923,
+      "sha256": "36ffa179c97ed1f777d83eeeb9b43e6854b7ff6706fd1c165c0582196a428476"
+    },
+    {
+      "file": "adapter_model.safetensors",
+      "bytes": 4602248,
+      "sha256": "c743a4d9852c0280e05844d8cc684b40a9f12712d3e837a285db6c8e2003b2a5"
+    }
+  ],
+  "validation_accessed": false,
+  "test_accessed": false
+}

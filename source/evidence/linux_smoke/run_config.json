@@ -1,0 +1,24 @@
+{
+  "mode": "portability_smoke",
+  "split": "validation",
+  "selected_ids": [
+    "validation-3c4d5ecbd3a4ffc8",
+    "validation-a402046f584d4813",
+    "validation-8be8e9f30c5ed3cc"
+  ],
+  "threads": 4,
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "platform": "Linux-5.15.0-203-generic-x86_64-with-glibc2.35",
+  "python": "3.12.14 (main, Sep 29 2026, 15:01:18) [Clang 22.1.3 ]",
+  "base_model": "/home/mp3/incoming/base",
+  "adapter_sha256": "753627ebfd93cf615f2825716d175bdbf43e6f618ad8eaaf6dcb963580ca54f9",
+  "runtime_frozen": true,
+  "full_benchmark": false,
+  "test_evaluated": false,
+  "network_used_during_inference": false
+}
